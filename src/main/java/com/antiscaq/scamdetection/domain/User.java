@@ -24,7 +24,7 @@ public class User {
     String userId;
 
     @Column(unique = true, nullable = false, columnDefinition = "NVARCHAR(50)")
-    String userName;
+    String username;
 
     @Column(unique = true, nullable = false)
     String email;
