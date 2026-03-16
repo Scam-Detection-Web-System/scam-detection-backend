@@ -1,19 +1,20 @@
 package com.antiscaq.scamdetection.service.impl;
 
+import com.antiscaq.scamdetection.common.enums.Role;
+import com.antiscaq.scamdetection.common.enums.UserStatus;
 import com.antiscaq.scamdetection.common.exception.AppException;
 import com.antiscaq.scamdetection.common.exception.ErrorCode;
 import com.antiscaq.scamdetection.domain.InvalidatedToken;
 import com.antiscaq.scamdetection.domain.User;
-import com.antiscaq.scamdetection.dto.request.AuthenticationRequest;
-import com.antiscaq.scamdetection.dto.request.IntrospectRequest;
-import com.antiscaq.scamdetection.dto.request.LogoutRequest;
-import com.antiscaq.scamdetection.dto.request.RefreshTokenRequest;
+import com.antiscaq.scamdetection.dto.request.*;
 import com.antiscaq.scamdetection.dto.response.AuthenticationResponse;
 import com.antiscaq.scamdetection.dto.response.IntrospectResponse;
 import com.antiscaq.scamdetection.mapper.UserMapper;
 import com.antiscaq.scamdetection.repository.InvalidatedTokenRepository;
 import com.antiscaq.scamdetection.repository.UserRepository;
 import com.antiscaq.scamdetection.service.AuthenticationService;
+import com.antiscaq.scamdetection.service.EmailService;
+import com.antiscaq.scamdetection.service.OtpService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -28,6 +29,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.time.Instant;
@@ -43,10 +45,65 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     UserRepository userRepository;
     InvalidatedTokenRepository invalidatedTokenRepository;
     UserMapper userMapper;
+    OtpService otpService;
+    EmailService emailService;
+    PasswordEncoder passwordEncoder;
 
     @NonFinal
     @Value("${jwt.signerKey}")
     protected String SIGNER_KEY;
+
+    private void validateUserCreation(UserCreationRequest request) {
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new AppException(ErrorCode.USERNAME_EXISTED);
+        }
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void createUserAccount(UserCreationRequest request, Role role){
+        validateUserCreation(request);
+
+        User user =  userMapper.toUser(request);
+        user.setStatus(UserStatus.PENDING);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRole(role);
+        userRepository.save(user);
+
+        String otp = otpService.generateOtp(user.getEmail());
+        emailService.sendOtpEmail(user.getEmail(), otp);
+    }
+
+    @Override
+    @Transactional
+    public void verifyEmail(String email, String otp) {
+        otpService.verifyOtp(email, otp);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if(user.getStatus() == UserStatus.ACTIVE){
+            throw new AppException(ErrorCode.EMAIL_ALREADY_VERIFIED);
+        }
+        user.setStatus(UserStatus.ACTIVE);
+        userRepository.save(user);
+    }
+
+    @Override
+    public void resendOtp(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (user.getStatus() == UserStatus.ACTIVE) {
+            throw new AppException(ErrorCode.EMAIL_ALREADY_VERIFIED);
+        }
+
+        String otp = otpService.resendOtp(email);
+        emailService.sendOtpEmail(email, otp);
+    }
 
     private String generateAccessToken(User user){
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);

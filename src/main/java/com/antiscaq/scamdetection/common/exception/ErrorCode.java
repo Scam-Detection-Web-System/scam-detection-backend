@@ -27,6 +27,18 @@ public enum ErrorCode {
     EMAIL_REQUIRED(3003, "Email is required", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(3004, "Email is invalid", HttpStatus.BAD_REQUEST),
     GENDER_REQUIRED(3005, "Gender is required", HttpStatus.BAD_REQUEST),
+
+    OTP_EXPIRED(4001, "OTP expired", HttpStatus.BAD_REQUEST),
+    OTP_INVALID(4002, "OTP invalid", HttpStatus.BAD_REQUEST),
+    OTP_MAX_ATTEMPT(4003, "Too many attempts. Try again later", HttpStatus.BAD_REQUEST),
+    OTP_RESEND_COOLDOWN(4004, "Please wait before requesting another OTP", HttpStatus.BAD_REQUEST),
+    OTP_RATE_LIMIT(4005, "Too many OTP requests", HttpStatus.BAD_REQUEST),
+    EMAIL_SEND_FAILED(4006, "Failed to send email", HttpStatus.INTERNAL_SERVER_ERROR),
+    EMAIL_ALREADY_VERIFIED(4007, "Email has already verified", HttpStatus.BAD_REQUEST),
+    OTP_REQUIRED(3003, "Otp is required", HttpStatus.BAD_REQUEST),
+
+
+
     ;
 
     int code;

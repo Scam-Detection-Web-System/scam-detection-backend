@@ -1,12 +1,12 @@
 package com.antiscaq.scamdetection.controller;
 
+import com.antiscaq.scamdetection.common.enums.Role;
 import com.antiscaq.scamdetection.common.response.ApiResponse;
-import com.antiscaq.scamdetection.dto.request.AuthenticationRequest;
-import com.antiscaq.scamdetection.dto.request.LogoutRequest;
-import com.antiscaq.scamdetection.dto.request.RefreshTokenRequest;
+import com.antiscaq.scamdetection.dto.request.*;
 import com.antiscaq.scamdetection.dto.response.AuthenticationResponse;
 import com.antiscaq.scamdetection.service.AuthenticationService;
 import com.nimbusds.jose.JOSEException;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,6 +25,13 @@ import java.text.ParseException;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AuthenticationController {
     AuthenticationService authenticationService;
+
+    @PostMapping("/signup")
+    public ResponseEntity<ApiResponse<Void>> signup(@RequestBody UserCreationRequest request){
+        authenticationService.createUserAccount(request, Role.USER);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("OTP verification has been sent to your email"));
+    }
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthenticationResponse>> authenticate(@RequestBody AuthenticationRequest request){
@@ -45,5 +52,19 @@ public class AuthenticationController {
             throws ParseException, JOSEException {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(authenticationService.refreshToken(request)));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<Void>> verifyEmail(@Valid @RequestBody VerifyEmailRequest request){
+        authenticationService.verifyEmail(request.getEmail(), request.getOtp());
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Email verified successfully"));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ApiResponse<Void>> resendOtp(@Valid @RequestBody ResendOtpRequest request){
+        authenticationService.resendOtp(request.getEmail());
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("OTP has been resent to your email"));
     }
 }
