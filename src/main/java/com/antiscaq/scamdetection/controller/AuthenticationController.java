@@ -62,9 +62,32 @@ public class AuthenticationController {
     }
 
     @PostMapping("/resend-otp")
-    public ResponseEntity<ApiResponse<Void>> resendOtp(@Valid @RequestBody ResendOtpRequest request){
+    public ResponseEntity<ApiResponse<Void>> resendOtp(@Valid @RequestBody OtpRequest request){
         authenticationService.resendOtp(request.getEmail());
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("OTP has been resent to your email"));
     }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody PasswordUpdateRequest request){
+        authenticationService.changePassword(request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Password changed successfully"));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody OtpRequest request){
+        authenticationService.forgotPassword(request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Otp forgot password has been sent to your email"));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request){
+        authenticationService.resetPassword(request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Password reset successfully"));
+    }
+
+
 }

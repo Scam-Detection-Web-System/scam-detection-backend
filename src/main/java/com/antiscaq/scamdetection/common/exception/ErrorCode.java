@@ -27,6 +27,11 @@ public enum ErrorCode {
     EMAIL_REQUIRED(3003, "Email is required", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(3004, "Email is invalid", HttpStatus.BAD_REQUEST),
     GENDER_REQUIRED(3005, "Gender is required", HttpStatus.BAD_REQUEST),
+    PASSWORD_REQUIRED(3006, "Password is required", HttpStatus.BAD_REQUEST),
+    PASSWORD_INCORRECT(3007, "Old password is incorrect", HttpStatus.BAD_REQUEST),
+    PASSWORD_CONFIRM_NOT_MATCH(3008, "Password confirmation does not match", HttpStatus.BAD_REQUEST),
+    PASSWORD_SAME_AS_OLD(3009, "New password must be different from old password", HttpStatus.BAD_REQUEST),
+
 
     OTP_EXPIRED(4001, "OTP expired", HttpStatus.BAD_REQUEST),
     OTP_INVALID(4002, "OTP invalid", HttpStatus.BAD_REQUEST),

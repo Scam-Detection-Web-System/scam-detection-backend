@@ -16,4 +16,7 @@ public interface AuthenticationService {
     void createUserAccount(UserCreationRequest request, Role role);
     void verifyEmail(String email, String otp);
     void resendOtp(String email);
+    void changePassword(PasswordUpdateRequest request);
+    void resetPassword(ResetPasswordRequest request);
+    void forgotPassword(OtpRequest request);
 }
