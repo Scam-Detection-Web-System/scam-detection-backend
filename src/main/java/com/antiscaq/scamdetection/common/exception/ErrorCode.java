@@ -33,8 +33,8 @@ public enum ErrorCode {
     PASSWORD_SAME_AS_OLD(3009, "New password must be different from old password", HttpStatus.BAD_REQUEST),
 
 
-    OTP_EXPIRED(4001, "OTP expired", HttpStatus.BAD_REQUEST),
-    OTP_INVALID(4002, "OTP invalid", HttpStatus.BAD_REQUEST),
+    OTP_EXPIRED(4001, "OTP has expired", HttpStatus.BAD_REQUEST),
+    OTP_INVALID(4002, "OTP is invalid", HttpStatus.BAD_REQUEST),
     OTP_MAX_ATTEMPT(4003, "Too many attempts. Try again later", HttpStatus.BAD_REQUEST),
     OTP_RESEND_COOLDOWN(4004, "Please wait before requesting another OTP", HttpStatus.BAD_REQUEST),
     OTP_RATE_LIMIT(4005, "Too many OTP requests", HttpStatus.BAD_REQUEST),
