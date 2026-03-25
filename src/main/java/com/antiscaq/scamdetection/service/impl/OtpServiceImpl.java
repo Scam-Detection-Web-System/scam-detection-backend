@@ -8,12 +8,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.DeleteItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 
 import java.security.SecureRandom;
-import java.time.Duration;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 
 @Service
@@ -21,8 +26,12 @@ import java.util.Map;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OtpServiceImpl implements OtpService {
     PasswordEncoder passwordEncoder;
-    StringRedisTemplate stringRedisTemplate;
+    DynamoDbClient dynamoDbClient;
     SecureRandom secureRandom = new SecureRandom();
+
+    @NonFinal
+    @Value("${otp.table}")
+    String tableName;
 
     @NonFinal
     @Value("${otp.length}")
@@ -48,87 +57,133 @@ public class OtpServiceImpl implements OtpService {
     @Value("${otp.rate.limit}")
     int RATE_LIMIT;
 
-    private void checkRateLimit(String email) {
-        String key = "otp:rate:" + email;
-        Long count = stringRedisTemplate.opsForValue().increment(key);
-
-        if (count != null && count == 1) {
-            stringRedisTemplate.expire(key, Duration.ofHours(1));
-        }
-
-        if (count != null && count > RATE_LIMIT) {
-            throw new AppException(ErrorCode.OTP_RATE_LIMIT);
-        }
+    private long now() {
+        return Instant.now().getEpochSecond();
     }
 
     private String generateOtpCode(int length) {
         int bound = (int) Math.pow(10, length);
-        int otp = secureRandom.nextInt(bound);
-        return String.format("%0" + length + "d", otp);
+        return String.format("%0" + length + "d", secureRandom.nextInt(bound));
+    }
+
+    private Map<String, AttributeValue> getItem(String email) {
+        GetItemRequest request = GetItemRequest.builder()
+                .tableName(tableName)
+                .key(Map.of("email", AttributeValue.fromS(email)))
+                .build();
+
+        return dynamoDbClient.getItem(request).item();
+    }
+
+    private void putItem(Map<String, AttributeValue> item) {
+        dynamoDbClient.putItem(PutItemRequest.builder()
+                .tableName(tableName)
+                .item(item)
+                .build());
+    }
+
+    private void deleteItem(String email) {
+        dynamoDbClient.deleteItem(DeleteItemRequest.builder()
+                .tableName(tableName)
+                .key(Map.of("email", AttributeValue.fromS(email)))
+                .build());
+    }
+
+    private void checkRateLimit(Map<String, AttributeValue> item, String email) {
+        long now = now();
+        int count = 0;
+        long reset = now + 3600;
+
+        if (item != null && !item.isEmpty()) {
+            count = Integer.parseInt(item.getOrDefault("rateLimitCount", AttributeValue.fromN("0")).n());
+            reset = Long.parseLong(item.getOrDefault("rateLimitResetAt", AttributeValue.fromN(String.valueOf(now + 3600))).n());
+
+            if (now > reset) {
+                count = 0;
+                reset = now + 3600;
+            }
+        }
+
+        count++;
+
+        if (count > RATE_LIMIT) {
+            throw new AppException(ErrorCode.OTP_RATE_LIMIT);
+        }
     }
 
     @Override
     public String generateOtp(String email) {
-        checkRateLimit(email);
+        Map<String, AttributeValue> item = getItem(email);
+        checkRateLimit(item, email);
+        long now = now();
+
+        if (item != null && !item.isEmpty()) {
+            long cooldown = Long.parseLong(item.getOrDefault("resendCooldownUntil", AttributeValue.fromN("0")).n());
+            long blockUntil = Long.parseLong(item.getOrDefault("blockUntil", AttributeValue.fromN("0")).n());
+
+            if (now < cooldown) {
+                throw new AppException(ErrorCode.OTP_RESEND_COOLDOWN);
+            }
+
+            if (now < blockUntil) {
+                throw new AppException(ErrorCode.OTP_MAX_ATTEMPT);
+            }
+        }
 
         String otp = generateOtpCode(OTP_LENGTH);
-        String hashOtp = passwordEncoder.encode(otp);
-        String key = "otp:data:" + email;
+        String hash = passwordEncoder.encode(otp);
 
-        stringRedisTemplate.opsForHash().put(key, "hash", hashOtp);
-        stringRedisTemplate.opsForHash().put(key, "attempts", "0");
-        stringRedisTemplate.expire(key, Duration.ofSeconds(OTP_EXPIRATION));
-        stringRedisTemplate.opsForValue().set("otp:cooldown:" + email, "1", Duration.ofSeconds(RESEND_COOLDOWN));
+        Map<String, AttributeValue> newItem = new HashMap<>();
+        newItem.put("email", AttributeValue.fromS(email));
+        newItem.put("otpHash", AttributeValue.fromS(hash));
+        newItem.put("attempts", AttributeValue.fromN("0"));
+        newItem.put("expireAt", AttributeValue.fromN(String.valueOf(now + OTP_EXPIRATION)));
+        newItem.put("resendCooldownUntil", AttributeValue.fromN(String.valueOf(now + RESEND_COOLDOWN)));
+
+        newItem.put("rateLimitCount", AttributeValue.fromN("1"));
+        newItem.put("rateLimitResetAt", AttributeValue.fromN(String.valueOf(now + 3600)));
+        putItem(newItem);
         return otp;
     }
 
     @Override
     public void verifyOtp(String email, String otp) {
-        String blockKey = "otp:block:" + email;
+        Map<String, AttributeValue> item = getItem(email);
+        if (item == null || item.isEmpty()) {
+            throw new AppException(ErrorCode.OTP_EXPIRED);
+        }
 
-        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(blockKey))) {
+        long now = now();
+        long blockUntil = Long.parseLong(item.getOrDefault("blockUntil", AttributeValue.fromN("0")).n());
+        if (now < blockUntil) {
             throw new AppException(ErrorCode.OTP_MAX_ATTEMPT);
         }
 
-        String key = "otp:data:" + email;
-        Map<Object, Object> data = stringRedisTemplate.opsForHash().entries(key);
-
-        if (data.isEmpty()) {
-            throw new AppException(ErrorCode.OTP_EXPIRED);
-        }
-
-        Object hashObj = data.get("hash");
-
-        if (hashObj == null) {
-            throw new AppException(ErrorCode.OTP_EXPIRED);
-        }
-
-        String hash = hashObj.toString();
+        String hash = item.get("otpHash").s();
         if (!passwordEncoder.matches(otp, hash)) {
+            int attempts = Integer.parseInt(item.get("attempts").n()) + 1;
 
-            Long attempts = stringRedisTemplate.opsForHash().increment(key, "attempts", 1);
-            if (attempts != null && attempts >= MAX_ATTEMPTS) {
-                stringRedisTemplate.opsForValue().set(blockKey, "1", Duration.ofSeconds(BLOCK_DURATION));
-                stringRedisTemplate.delete(key);
+            if (attempts >= MAX_ATTEMPTS) {
+                Map<String, AttributeValue> update = new HashMap<>(item);
+                update.put("blockUntil", AttributeValue.fromN(String.valueOf(now + BLOCK_DURATION)));
+                update.put("attempts", AttributeValue.fromN(String.valueOf(attempts)));
+                putItem(update);
+
                 throw new AppException(ErrorCode.OTP_MAX_ATTEMPT);
             }
+
+            Map<String, AttributeValue> update = new HashMap<>(item);
+            update.put("attempts", AttributeValue.fromN(String.valueOf(attempts)));
+            putItem(update);
+
             throw new AppException(ErrorCode.OTP_INVALID);
         }
-        stringRedisTemplate.delete(key);
+
+        deleteItem(email);
     }
 
     @Override
     public String resendOtp(String email) {
-        String cooldownKey = "otp:cooldown:" + email;
-        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(cooldownKey))) {
-            throw new AppException(ErrorCode.OTP_RESEND_COOLDOWN);
-        }
-
-        String blockKey = "otp:block:" + email;
-        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(blockKey))) {
-            throw new AppException(ErrorCode.OTP_MAX_ATTEMPT);
-        }
-
         return generateOtp(email);
     }
 
