@@ -40,11 +40,32 @@ public class UserController {
                 .body(ApiResponse.success("Manager created successfully", userService.createUser(request, Role.MANAGER)));
     }
 
+    @PostMapping("/moderator")
+    @Operation(description = "Tạo mới Moderator (Manager and Admin)")
+    public ResponseEntity<ApiResponse<UserResponse>> createModerator(@RequestBody @Valid UserCreationRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Moderator created successfully", userService.createUser(request, Role.MODERATOR)));
+    }
+
     @GetMapping
-    @Operation(description = "Lấy danh toàn bộ user (admin)")
+    @Operation(description = "Lấy danh sách toàn bộ user (admin)")
     public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(userService.getAllUsers()));
+    }
+
+    @GetMapping("/manager")
+    @Operation(description = "Lấy danh sách toàn bộ manager (admin)")
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllManagers(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(userService.getAllManagers()));
+    }
+
+    @GetMapping("/moderator")
+    @Operation(description = "Lấy danh sách toàn bộ moderator (admin)")
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllModerators(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(userService.getAllModerators()));
     }
 
     @GetMapping("/{userId}")

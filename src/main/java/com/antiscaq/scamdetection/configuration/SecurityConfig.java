@@ -24,7 +24,7 @@ import java.util.List;
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {"/api/users", "/api/auth/signup", "/api/auth/login",
             "/api/auth/logout", "/api/auth/introspect", "/api/auth/refresh", "/api/auth/verify-email",
-            "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password",};
+            "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password"};
 
     private final String[] GET_ENDPOINTS = {"/api/blogs"};
 

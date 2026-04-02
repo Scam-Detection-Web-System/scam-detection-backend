@@ -32,6 +32,8 @@ public class User {
     String email;
     String password;
     String gender;
+
+    @Column(columnDefinition = "VARCHAR(20)")
     @Enumerated(EnumType.STRING)
     Role role;
 

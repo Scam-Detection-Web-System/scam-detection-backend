@@ -17,6 +17,7 @@ public enum ErrorCode {
     UNAUTHENTICATED(1003, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1004, "You do not have permission to access", HttpStatus.FORBIDDEN),
     USER_NOT_VERIFIED(1005, "Please verify your email before logging in", HttpStatus.FORBIDDEN),
+    FORBIDDEN(1006, "You do not have permission", HttpStatus.FORBIDDEN),
 
 
     EMAIL_EXISTED(2001, "User with this email already exists", HttpStatus.BAD_REQUEST),
@@ -56,8 +57,15 @@ public enum ErrorCode {
     BLOG_CONTENT_REQUIRED(6002, "Content is required", HttpStatus.BAD_REQUEST),
     BLOG_LABEL_INVALID(6003, "Invalid blog label", HttpStatus.BAD_REQUEST),
     BLOG_EXISTED(6004, "Blog already exists", HttpStatus.BAD_REQUEST),
-    BLOG_NOT_EXISTED(6005, "Blog does not exists", HttpStatus.BAD_REQUEST),
+    BLOG_NOT_EXISTED(6005, "Blog does not exist", HttpStatus.BAD_REQUEST),
 
+    PHONE_NUMBER_REQUIRED(7000, "Phone number is required", HttpStatus.BAD_REQUEST),
+    PHONE_NUMBER_INVALID(7001, "Phone number is not in the correct format ", HttpStatus.BAD_REQUEST),
+    CONTENT_REQUIRED(7002, "Content is required", HttpStatus.BAD_REQUEST),
+    CONTENT_SIZE(7003, "Content cannot exceed 500 characters", HttpStatus.BAD_REQUEST),
+    DUPLICATE_REPORT(7004, "You have already reported this number", HttpStatus.BAD_REQUEST),
+    DAILY_LIMIT_EXCEEDED(7005, "You are only allowed to report a maximum of 4 numbers per day",  HttpStatus.BAD_REQUEST),
+    PHONE_REPORT_NOT_EXISTED(7006, "Report does not exist", HttpStatus.BAD_REQUEST),
 
     ;
 
