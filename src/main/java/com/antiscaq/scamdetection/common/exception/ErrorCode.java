@@ -67,6 +67,11 @@ public enum ErrorCode {
     DAILY_LIMIT_EXCEEDED(7005, "You are only allowed to report a maximum of 4 numbers per day",  HttpStatus.BAD_REQUEST),
     PHONE_REPORT_NOT_EXISTED(7006, "Report does not exist", HttpStatus.BAD_REQUEST),
 
+    QUIZ_TOPIC_EXISTED(8001, "Topic already exists", HttpStatus.BAD_REQUEST),
+    QUIZ_TOPIC_NOT_EXISTED(8002, "Topic does not exist", HttpStatus.BAD_REQUEST),
+    INVALID_CORRECT_ANSWER(8003, "Correct answer must be A/B/C/D", HttpStatus.BAD_REQUEST),
+    QUESTION_NOT_EXISTED(8004, "Question does not exist", HttpStatus.BAD_REQUEST),
+
     ;
 
     int code;
