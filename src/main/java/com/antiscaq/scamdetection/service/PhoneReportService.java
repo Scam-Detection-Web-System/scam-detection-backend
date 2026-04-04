@@ -11,5 +11,7 @@ import org.springframework.data.domain.Pageable;
 public interface PhoneReportService {
     PhoneReportResponse createPhoneReport(PhoneReportRequest request);
     PhoneReportResponse updateReportStatus(String reportId, ReportUpdateStatusRequest request);
-    Page<PhoneReportGroupResponse> getReportsByStatus(ReportStatus status, Pageable pageable);
+    Page<PhoneReportGroupResponse> getReportGroups(ReportStatus status, Pageable pageable);
+    PhoneReportResponse getReportById(String reportId);
+    Page<PhoneReportGroupResponse> getHotValidReports(Pageable pageable);
 }

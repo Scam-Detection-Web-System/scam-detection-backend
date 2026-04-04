@@ -6,15 +6,18 @@ import com.antiscaq.scamdetection.common.enums.ReportStatus;
 import com.antiscaq.scamdetection.common.exception.AppException;
 import com.antiscaq.scamdetection.common.exception.ErrorCode;
 import com.antiscaq.scamdetection.domain.PhoneReport;
+import com.antiscaq.scamdetection.domain.PredictionResult;
 import com.antiscaq.scamdetection.domain.User;
 import com.antiscaq.scamdetection.dto.request.PhoneReportRequest;
 import com.antiscaq.scamdetection.dto.request.ReportUpdateStatusRequest;
 import com.antiscaq.scamdetection.dto.response.PhoneReportGroupResponse;
 import com.antiscaq.scamdetection.dto.response.PhoneReportResponse;
+import com.antiscaq.scamdetection.dto.response.PredictionResultResponse;
 import com.antiscaq.scamdetection.mapper.PhoneReportMapper;
 import com.antiscaq.scamdetection.repository.PhoneReportRepository;
 import com.antiscaq.scamdetection.service.PhonePrefixService;
 import com.antiscaq.scamdetection.service.PhoneReportService;
+import com.antiscaq.scamdetection.service.PredictionService;
 import com.antiscaq.scamdetection.service.UserService;
 import com.antiscaq.scamdetection.validation.PhoneValidation;
 import lombok.AccessLevel;
@@ -39,6 +42,7 @@ public class PhoneReportServiceImpl implements PhoneReportService {
     PhoneReportMapper reportMapper;
     PhoneValidation phoneValidation;
     PhonePrefixService phonePrefixService;
+    PredictionService predictionService;
 
     private void checkDuplicateReport(String userId, String phone) {
         if (reportRepository.existsByUser_UserIdAndPhoneNumber(userId, phone)) {
@@ -68,6 +72,13 @@ public class PhoneReportServiceImpl implements PhoneReportService {
 
         checkDuplicateReport(userId, normalizedPhone);
         checkDailyLimit(userId);
+        PredictionResultResponse checkResult = predictionService.predict(request.getContent());
+
+        PredictionResult predictionResult = new PredictionResult();
+        predictionResult.setToxic(checkResult.isToxic());
+        predictionResult.setScore(checkResult.getScore());
+        predictionResult.setReason(checkResult.getReason());
+        predictionResult.setWords(checkResult.getWords());
 
         PhoneReport report = reportMapper.toPhoneReport(request);
         report.setUser(user);
@@ -76,6 +87,8 @@ public class PhoneReportServiceImpl implements PhoneReportService {
         report.setCarrier(phoneMeta.getCarrier());
         report.setArea(phoneMeta.getArea());
         report.setStatus(ReportStatus.PENDING);
+        report.setPredictionResult(predictionResult);
+        predictionResult.setPhoneReport(report);
         return reportMapper.toPhoneReportResponse(reportRepository.save(report));
     }
 
@@ -102,16 +115,20 @@ public class PhoneReportServiceImpl implements PhoneReportService {
 
     @Override
     @PreAuthorize("hasRole('MODERATOR')")
-    public Page<PhoneReportGroupResponse> getReportsByStatus(ReportStatus status, Pageable pageable) {
-        return reportRepository
-                .getGroupedReports(status.name(), pageable)
-                .map(p -> {PhoneReportGroupResponse dto =
-                        new PhoneReportGroupResponse(p.getPhoneNumber(), p.getTotalReports());
-                    dto.setHot(p.getTotalReports() >= 5);
-                    dto.setFirstReportedAt(p.getFirstCreatedAt());
-                    return dto;
-                });
+    public Page<PhoneReportGroupResponse> getReportGroups(ReportStatus status, Pageable pageable) {
+        return reportRepository.getReportGroups(status, pageable);
     }
 
+    @Override
+    @PreAuthorize("hasRole('MANAGER')")
+    public Page<PhoneReportGroupResponse> getHotValidReports(Pageable pageable) {
+        return reportRepository.getHotValidReports(pageable);
+    }
 
+    @Override
+    public PhoneReportResponse getReportById(String reportId) {
+        PhoneReport report = reportRepository.findById(reportId)
+                .orElseThrow(()-> new AppException(ErrorCode.PHONE_REPORT_NOT_EXISTED));
+        return reportMapper.toPhoneReportResponse(report);
+    }
 }

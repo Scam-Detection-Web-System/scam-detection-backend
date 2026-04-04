@@ -15,6 +15,7 @@ public interface PhoneReportMapper {
     PhoneReport toPhoneReport(PhoneReportRequest request);
 
     @Mapping(source = "user.userId", target = "userId")
+    @Mapping(source = "predictionResult", target = "predictionResult")
     PhoneReportResponse toPhoneReportResponse(PhoneReport phoneReport);
 
 //    void updateReportStatus(@MappingTarget PhoneReport phoneReport, ReportUpdateStatusRequest request);
