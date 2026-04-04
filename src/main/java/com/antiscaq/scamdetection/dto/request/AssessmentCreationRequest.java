@@ -11,9 +11,6 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AssessmentCreationRequest {
     String phoneNumber;
-    PhoneType phoneType;
-    String carrier;
-    String area;
     String label;
     String riskLevel;
     String review;
