@@ -1,22 +1,20 @@
 package com.antiscaq.scamdetection.dto.response;
 
-import lombok.AccessLevel;
-import lombok.Data;
+import com.antiscaq.scamdetection.common.enums.PhoneType;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.time.LocalDateTime;
 
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PhoneReportGroupResponse {
     String phoneNumber;
-    Long totalReports;
-    boolean hot;
-    LocalDateTime firstReportedAt;
-
-    public PhoneReportGroupResponse(String phoneNumber, Long totalReports) {
-        this.phoneNumber = phoneNumber;
-        this.totalReports = totalReports;
-    }
+    PhoneType phoneType;
+    String carrier;
+    String area;
+    long totalReports;
 
 }

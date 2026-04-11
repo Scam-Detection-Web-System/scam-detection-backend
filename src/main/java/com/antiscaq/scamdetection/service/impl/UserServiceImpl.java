@@ -15,6 +15,7 @@ import com.antiscaq.scamdetection.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import java.util.List;
 @Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class UserServiceImpl implements UserService {
     UserRepository userRepository;
     UserMapper userMapper;
@@ -53,7 +55,15 @@ public class UserServiceImpl implements UserService {
     public List<UserResponse> getAllUsers() {
         return userRepository.findAllByRole(Role.USER)
                 .stream()
-                .map(userMapper::toUserResponse).toList();
+//                .map(userMapper::toUserResponse).toList();
+                .map(user -> {
+                    try {
+                        return userMapper.toUserResponse(user);
+                    } catch (Exception e) {
+                        log.error(e.getMessage());
+                        throw e;
+                    }
+                }).toList();
     }
 
     @Override

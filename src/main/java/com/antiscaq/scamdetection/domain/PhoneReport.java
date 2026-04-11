@@ -9,6 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "phone_reports")
@@ -59,6 +60,9 @@ public class PhoneReport {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     User user;
+
+    @OneToOne(mappedBy = "phoneReport", cascade = CascadeType.ALL)
+    PredictionResult predictionResult;
 
 
 }
