@@ -4,6 +4,7 @@ import com.antiscaq.scamdetection.domain.*;
 import com.antiscaq.scamdetection.dto.request.QuizAnswerRequest;
 import com.antiscaq.scamdetection.dto.request.QuizSubmitRequest;
 import com.antiscaq.scamdetection.dto.response.QuestionResultResponse;
+import com.antiscaq.scamdetection.dto.response.QuizAttemptResponse;
 import com.antiscaq.scamdetection.dto.response.QuizSubmitResponse;
 import com.antiscaq.scamdetection.repository.QuestionRepository;
 import com.antiscaq.scamdetection.repository.QuizAttemptRepository;
@@ -30,43 +31,13 @@ public class QuizServiceImpl implements QuizService {
     UserService userService;
     QuizTopicService quizTopicService;
     QuestionRepository questionRepository;
-    QuizAttemptRepository  quizAttemptRepository;
+    QuizAttemptRepository quizAttemptRepository;
 
-    private String buildMessage(double score) {
-        if (score >= 9) return "Xuất sắc! Bạn rất khó bị lừa!";
-        if (score >= 7) return "Tốt! Nhưng vẫn cần cảnh giác!";
-        if (score >= 5) return "Trung bình! Dễ bị lừa nếu không chú ý!";
-        return "Nguy hiểm! Bạn cần học thêm về các chiêu trò lừa đảo!";
-    }
-
-    private QuizSubmitResponse buildResponse(QuizTopic topic, List<Question> questions, Map<String, String> answerMap,
-            int correctCount, double score) {
-
-        List<QuestionResultResponse> results = questions.stream()
-                .map(q -> {
-                    String selected = answerMap.get(q.getQuestionId());
-                    boolean isCorrect = selected != null && selected.equals(q.getCorrectAnswer());
-                    return QuestionResultResponse.builder()
-                            .questionId(q.getQuestionId())
-                            .content(q.getContent())
-                            .optionA(q.getOptionA())
-                            .optionB(q.getOptionB())
-                            .optionC(q.getOptionC())
-                            .optionD(q.getOptionD())
-                            .correctAnswer(q.getCorrectAnswer())
-                            .selectedAnswer(selected)
-                            .isCorrect(isCorrect)
-                            .build();
-                }).toList();
-
-        return QuizSubmitResponse.builder()
-                .topicName(topic.getTopicName())
-                .totalQuestions(questions.size())
-                .correctAnswers(correctCount)
-                .score(score)
-                .message(buildMessage(score))
-                .results(results)
-                .build();
+    private String quizMessage(double score) {
+        if (score >= 9) return "Xuất sắc. Bạn rất khó bị lừa!";
+        if (score >= 7) return "Tốt. Nhưng vẫn cần cảnh giác!";
+        if (score >= 5) return "Trung bình. Dễ bị lừa nếu không chú ý!";
+        return "Nguy hiểm. Bạn cần học thêm về các chiêu trò lừa đảo!";
     }
 
     @Override
@@ -77,37 +48,74 @@ public class QuizServiceImpl implements QuizService {
         QuizTopic quizTopic = quizTopicService.getQuizTopic(request.getTopicId());
         List<Question> questions = questionRepository.findByTopicId(request.getTopicId());
 
-        Map<String, String> answerMap = request.getAnswers()
-                .stream()
-                .collect(Collectors.toMap(QuizAnswerRequest::getQuestionId, QuizAnswerRequest::getSelectedAnswer));
+        Map<String, Question> questionMap = questions.stream()
+                .collect(Collectors.toMap(Question::getQuestionId, q -> q));
 
         int correctCount = 0;
+        List<QuizAnswer> answerList = new ArrayList<>();
+        List<QuestionResultResponse> results = new ArrayList<>();
+
+        for (QuizAnswerRequest ans : request.getAnswers()) {
+            Question q = questionMap.get(ans.getQuestionId());
+            boolean isCorrect = q.getCorrectAnswer().equalsIgnoreCase(ans.getSelectedAnswer());
+            if (isCorrect) correctCount++;
+
+            QuizAnswer quizAnswer = new QuizAnswer();
+            quizAnswer.setQuestion(q);
+            quizAnswer.setSelectedAnswer(ans.getSelectedAnswer());
+            quizAnswer.setCorrect(isCorrect);
+            answerList.add(quizAnswer);
+
+            QuestionResultResponse result = new QuestionResultResponse();
+            result.setQuestionId(q.getQuestionId());
+            result.setSelectedAnswer(ans.getSelectedAnswer());
+            result.setCorrectAnswer(q.getCorrectAnswer());
+            result.setCorrect(isCorrect);
+            results.add(result);
+        }
+
+        int total = questions.size();
+        double score = (double) correctCount / total * 10;
+
         QuizAttempt attempt = new QuizAttempt();
         attempt.setUser(user);
         attempt.setQuizTopic(quizTopic);
-        attempt.setTotalQuestions(questions.size());
+        attempt.setScore(score);
+        attempt.setTotalQuestions(total);
+        attempt.setCorrectAnswers(correctCount);
 
-        List<QuizAnswer> answers = new ArrayList<>();
-        for (Question q : questions) {
-            String selected = answerMap.get(q.getQuestionId());
-            boolean isCorrect = selected != null && selected.equals(q.getCorrectAnswer());
-
-            if (isCorrect)
-                correctCount++;
-
-            QuizAnswer ans = new QuizAnswer();
-            ans.setQuizAttempt(attempt);
-            ans.setQuestion(q);
-            ans.setSelectedAnswer(selected);
-            ans.setCorrect(isCorrect);
-            answers.add(ans);
+        for (QuizAnswer qa : answerList) {
+            qa.setQuizAttempt(attempt);
         }
 
-        double score = (double) correctCount / questions.size() * 10;
-        attempt.setScore(score);
-        attempt.setCorrectAnswers(correctCount);
-        attempt.setAnswers(answers);
+        attempt.setAnswers(answerList);
         quizAttemptRepository.save(attempt);
-        return buildResponse(quizTopic, questions, answerMap, correctCount, score);
+        String message = quizMessage(score);
+
+        return QuizSubmitResponse.builder()
+                .topicName(quizTopic.getTopicName())
+                .score(score)
+                .totalQuestions(total)
+                .correctAnswers(correctCount)
+                .message(message)
+                .results(results)
+                .build();
+    }
+
+    @Override
+    public List<QuizAttemptResponse> getQuizHistory() {
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<QuizAttempt> attempts = quizAttemptRepository.findByUser_UserIdOrderBySubmittedAtDesc(userId);
+
+        return attempts.stream().map(a -> {
+            QuizAttemptResponse res = new QuizAttemptResponse();
+            res.setAttemptId(a.getAttemptId());
+            res.setScore(a.getScore());
+            res.setTotalQuestions(a.getTotalQuestions());
+            res.setCorrectAnswers(a.getCorrectAnswers());
+            res.setSubmittedAt(a.getSubmittedAt());
+            res.setTopicName(a.getQuizTopic().getTopicName());
+            return res;
+        }).toList();
     }
 }

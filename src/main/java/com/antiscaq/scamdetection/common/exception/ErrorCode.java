@@ -71,6 +71,7 @@ public enum ErrorCode {
     QUIZ_TOPIC_NOT_EXISTED(8001, "Topic does not exist", HttpStatus.BAD_REQUEST),
     INVALID_CORRECT_ANSWER(8002, "Correct answer must be A/B/C/D", HttpStatus.BAD_REQUEST),
     QUESTION_NOT_EXISTED(8003,"Question does not exist", HttpStatus.BAD_REQUEST),
+    QUESTION_EXISTED(8004, "Question already existed", HttpStatus.BAD_REQUEST),
 
     ASSESSMENT_NOT_EXISTED(9000, "Assessment does not exist", HttpStatus.BAD_REQUEST),
     ASSESSMENT_PHONE_NUMBER_EXISTED(9001, "Assessment with this phone number already exists", HttpStatus.BAD_REQUEST),

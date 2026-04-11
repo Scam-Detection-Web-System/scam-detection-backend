@@ -26,7 +26,7 @@ public class SecurityConfig {
             "/api/auth/logout", "/api/auth/introspect", "/api/auth/refresh", "/api/auth/verify-email",
             "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password"};
 
-    private final String[] GET_ENDPOINTS = {"/api/blogs"};
+    private final String[] GET_ENDPOINTS = {"/api/blogs", "/api/assessments/phone-number"};
 
     private static final String[] PUBLIC_ENDPOINTS_SWAGGER = {
             "/v3/api-docs/**",

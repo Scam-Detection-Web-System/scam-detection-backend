@@ -33,7 +33,7 @@ public class QuizTopicController {
     }
 
     @GetMapping
-    @Operation(description = "Lấy danh sách các quiz topic (admin)")
+    @Operation(description = "Lấy danh sách các quiz topic")
     public ResponseEntity<ApiResponse<List<QuizTopicResponse>>> getAllQuizTopics(){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(quizTopicService.getAllQuizTopics()));
@@ -41,7 +41,7 @@ public class QuizTopicController {
 
     @PutMapping("/{topicId}")
     @Operation(description = "Update quiz topic id")
-    public ResponseEntity<ApiResponse<QuizTopicResponse>> updateUser(@PathVariable String topicId, @RequestBody QuizTopicUpdateRequest request){
+    public ResponseEntity<ApiResponse<QuizTopicResponse>> updateQuizTopic(@PathVariable String topicId, @RequestBody QuizTopicUpdateRequest request){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("Quiz topic updated successfully", quizTopicService.updateQuizTopic(topicId, request)));
     }

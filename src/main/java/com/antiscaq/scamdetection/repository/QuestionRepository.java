@@ -11,4 +11,6 @@ import java.util.List;
 public interface QuestionRepository extends JpaRepository<Question, String> {
     @Query("SELECT q FROM Question q WHERE q.quizTopic.topicId = :topicId")
     List<Question> findByTopicId(String topicId);
+
+    boolean existsByContent(String content);
 }
