@@ -38,6 +38,8 @@ application-*.yml
 **/application*.properties
 **/application*.yml
 .env
+.env.*
+!.env.example
 *.jks
 
 ### Frontend ###
