@@ -17,4 +17,6 @@ public interface UserService {
     UserResponse getMyInfo();
     UserResponse updateUserStatus(String userId, UserUpdateStatusRequest request);
     User getUserEntityById(String userId);
+    List<UserResponse> getAllManagers();
+    List<UserResponse> getAllModerators();
 }

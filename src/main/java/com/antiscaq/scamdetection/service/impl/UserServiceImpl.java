@@ -32,7 +32,6 @@ public class UserServiceImpl implements UserService {
     PasswordEncoder passwordEncoder;
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse createUser(UserCreationRequest request, Role role) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new AppException(ErrorCode.USERNAME_EXISTED);
@@ -52,7 +51,23 @@ public class UserServiceImpl implements UserService {
     @Override
     @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> getAllUsers() {
-        return userRepository.findAll()
+        return userRepository.findAllByRole(Role.USER)
+                .stream()
+                .map(userMapper::toUserResponse).toList();
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserResponse> getAllManagers() {
+        return userRepository.findAllByRole(Role.MANAGER)
+                .stream()
+                .map(userMapper::toUserResponse).toList();
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    public List<UserResponse> getAllModerators() {
+        return userRepository.findAllByRole(Role.MODERATOR)
                 .stream()
                 .map(userMapper::toUserResponse).toList();
     }
@@ -95,4 +110,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
+
+
 }

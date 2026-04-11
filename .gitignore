@@ -37,6 +37,7 @@ application-*.properties
 application-*.yml
 **/application*.properties
 **/application*.yml
+**/*.json
 .env
 .env.*
 !.env.example
