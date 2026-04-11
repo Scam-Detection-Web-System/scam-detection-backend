@@ -16,11 +16,15 @@ public enum ErrorCode {
     INVALID_LOGIN_REQUEST(1002, "Username or password wrong", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(1003, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1004, "You do not have permission to access", HttpStatus.FORBIDDEN),
+    USER_NOT_VERIFIED(1005, "Please verify your email before logging in", HttpStatus.FORBIDDEN),
+
 
     EMAIL_EXISTED(2001, "User with this email already exists", HttpStatus.BAD_REQUEST),
     USERNAME_EXISTED(2002, "User with this username already exists", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(2003, "User does not exists", HttpStatus.NOT_FOUND),
     USER_INACTIVE(2004, "User is inactive", HttpStatus.FORBIDDEN),
+    USER_SUSPENDED(2005, "User has been suspended", HttpStatus.FORBIDDEN),
+    USER_DELETED(2006, "User has been deleted", HttpStatus.GONE),
 
     PASSWORD_INVALID(3001, "Password must be at least 8 characters", HttpStatus.BAD_REQUEST),
     USERNAME_REQUIRED(3002, "Username is required", HttpStatus.BAD_REQUEST),
@@ -33,15 +37,26 @@ public enum ErrorCode {
     PASSWORD_SAME_AS_OLD(3009, "New password must be different from old password", HttpStatus.BAD_REQUEST),
 
 
-    OTP_EXPIRED(4001, "OTP expired", HttpStatus.BAD_REQUEST),
-    OTP_INVALID(4002, "OTP invalid", HttpStatus.BAD_REQUEST),
+    OTP_EXPIRED(4001, "OTP has expired", HttpStatus.BAD_REQUEST),
+    OTP_INVALID(4002, "OTP is invalid", HttpStatus.BAD_REQUEST),
     OTP_MAX_ATTEMPT(4003, "Too many attempts. Try again later", HttpStatus.BAD_REQUEST),
     OTP_RESEND_COOLDOWN(4004, "Please wait before requesting another OTP", HttpStatus.BAD_REQUEST),
     OTP_RATE_LIMIT(4005, "Too many OTP requests", HttpStatus.BAD_REQUEST),
     EMAIL_SEND_FAILED(4006, "Failed to send email", HttpStatus.INTERNAL_SERVER_ERROR),
     EMAIL_ALREADY_VERIFIED(4007, "Email has already verified", HttpStatus.BAD_REQUEST),
-    OTP_REQUIRED(3003, "Otp is required", HttpStatus.BAD_REQUEST),
+    OTP_REQUIRED(4008, "Otp is required", HttpStatus.BAD_REQUEST),
 
+    FILE_REQUIRED(5000, "File is required", HttpStatus.BAD_REQUEST),
+    FILE_TOO_LARGE(5001, "File size must be <= 5MB", HttpStatus.BAD_REQUEST),
+    INVALID_FILE_TYPE(5002, "Only JPG, PNG, WEBP images are allowed", HttpStatus.BAD_REQUEST),
+    UPLOAD_FAILED(5003, "Failed to upload file", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    BLOG_NOT_FOUND(6000, "Blog not found", HttpStatus.NOT_FOUND),
+    BLOG_TITLE_REQUIRED(6001, "Title is required", HttpStatus.BAD_REQUEST),
+    BLOG_CONTENT_REQUIRED(6002, "Content is required", HttpStatus.BAD_REQUEST),
+    BLOG_LABEL_INVALID(6003, "Invalid blog label", HttpStatus.BAD_REQUEST),
+    BLOG_EXISTED(6004, "Blog already exists", HttpStatus.BAD_REQUEST),
+    BLOG_NOT_EXISTED(6005, "Blog does not exists", HttpStatus.BAD_REQUEST),
 
 
     ;

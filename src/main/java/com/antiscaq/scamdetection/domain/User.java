@@ -9,6 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "user_id")
     String userId;
 
     @Column(unique = true, nullable = false, columnDefinition = "NVARCHAR(50)")
@@ -41,6 +43,5 @@ public class User {
     LocalDateTime createdAt;
     @UpdateTimestamp
     LocalDateTime updatedAt;
-
 
 }

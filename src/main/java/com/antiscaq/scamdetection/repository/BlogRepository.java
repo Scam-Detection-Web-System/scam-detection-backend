@@ -1,0 +1,13 @@
+package com.antiscaq.scamdetection.repository;
+
+import com.antiscaq.scamdetection.domain.Blog;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface BlogRepository extends JpaRepository<Blog, String> {
+    boolean existsByTitle(String title);
+    Page<Blog> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+}

@@ -1,6 +1,7 @@
 package com.antiscaq.scamdetection.service;
 
 import com.antiscaq.scamdetection.common.enums.Role;
+import com.antiscaq.scamdetection.domain.User;
 import com.antiscaq.scamdetection.dto.request.UserCreationRequest;
 import com.antiscaq.scamdetection.dto.request.UserUpdateRequest;
 import com.antiscaq.scamdetection.dto.request.UserUpdateStatusRequest;
@@ -15,4 +16,5 @@ public interface UserService {
     UserResponse updateUser(String userId, UserUpdateRequest request);
     UserResponse getMyInfo();
     UserResponse updateUserStatus(String userId, UserUpdateStatusRequest request);
+    User getUserEntityById(String userId);
 }

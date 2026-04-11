@@ -6,6 +6,8 @@ import com.antiscaq.scamdetection.dto.request.*;
 import com.antiscaq.scamdetection.dto.response.AuthenticationResponse;
 import com.antiscaq.scamdetection.service.AuthenticationService;
 import com.nimbusds.jose.JOSEException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +25,12 @@ import java.text.ParseException;
 @RequiredArgsConstructor
 @RequestMapping("/api/auth")
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Tag(name = "Authentication API", description = "Bảo mật user")
 public class AuthenticationController {
     AuthenticationService authenticationService;
 
     @PostMapping("/signup")
+    @Operation(description = "Đăng ký user (Tạo mới tài khoản) -> OTP mail")
     public ResponseEntity<ApiResponse<Void>> signup(@RequestBody UserCreationRequest request){
         authenticationService.createUserAccount(request, Role.USER);
         return ResponseEntity.status(HttpStatus.OK)
@@ -34,13 +38,14 @@ public class AuthenticationController {
     }
 
     @PostMapping("/login")
+    @Operation(description = "Login user")
     public ResponseEntity<ApiResponse<AuthenticationResponse>> authenticate(@RequestBody AuthenticationRequest request){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("Login successfully", authenticationService.authenticate(request)));
     }
 
-
     @PostMapping("/logout")
+    @Operation(description = "Logout user")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {
         authenticationService.logout(request);
         return ResponseEntity.status(HttpStatus.OK)

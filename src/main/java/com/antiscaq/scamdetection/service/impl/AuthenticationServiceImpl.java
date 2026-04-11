@@ -64,6 +64,21 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
     }
 
+    private void validateUserStatus(User user) {
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            switch (user.getStatus()) {
+                case PENDING:
+                    throw new AppException(ErrorCode.USER_NOT_VERIFIED);
+                case INACTIVE:
+                    throw new AppException(ErrorCode.USER_INACTIVE);
+                case SUSPENDED:
+                    throw new AppException(ErrorCode.USER_SUSPENDED);
+                case DELETED:
+                    throw new AppException(ErrorCode.USER_DELETED);
+            }
+        }
+    }
+
     @Override
     @Transactional
     public void createUserAccount(UserCreationRequest request, Role role){
@@ -110,7 +125,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
 
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject(user.getEmail())
+                .subject(user.getUserId())
                 .issuer("antiscaq.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(
@@ -138,7 +153,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
 
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .subject(user.getEmail())
+                .subject(user.getUserId())
                 .issuer("antiscaq.com")
                 .issueTime(new Date())
                 .expirationTime(new Date(
@@ -165,6 +180,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        validateUserStatus(user);
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
         boolean authenticated = passwordEncoder.matches(request.getPassword(), user.getPassword());
@@ -230,8 +246,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         invalidatedTokenRepository.save(invalidatedToken);
 
-        var email = signedJWT.getJWTClaimsSet().getSubject();
-        var user = userRepository.findByEmail(email)
+        var userId = signedJWT.getJWTClaimsSet().getSubject();
+        var user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         var newAccessToken = generateAccessToken(user);
@@ -276,8 +292,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public void changePassword(PasswordUpdateRequest request) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByEmail(email)
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
