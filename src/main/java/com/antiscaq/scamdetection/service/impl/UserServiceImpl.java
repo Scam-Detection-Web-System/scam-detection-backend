@@ -15,6 +15,7 @@ import com.antiscaq.scamdetection.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,8 +32,9 @@ public class UserServiceImpl implements UserService {
     PasswordEncoder passwordEncoder;
 
     @Override
+//    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse createUser(UserCreationRequest request, Role role) {
-        if (userRepository.existsByUserName(request.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new AppException(ErrorCode.USERNAME_EXISTED);
         }
 
@@ -48,6 +50,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+//    @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> getAllUsers() {
         return userRepository.findAll()
                 .stream()
@@ -55,6 +58,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+//    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse getUserById(String userId) {
         User user = userRepository.findById(userId).
                 orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
@@ -77,6 +81,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+//    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateUserStatus(String userId, UserUpdateStatusRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));

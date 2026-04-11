@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode {
     UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
+    INVALID_KEY(9998, "Uncategorized error", HttpStatus.BAD_REQUEST),
 
     INVALID_AUTHENTICATION(1001, "Invalid credentials", HttpStatus.UNAUTHORIZED),
     INVALID_LOGIN_REQUEST(1002, "Username or password wrong", HttpStatus.BAD_REQUEST),
@@ -21,8 +22,11 @@ public enum ErrorCode {
     USER_NOT_EXISTED(2003, "User does not exists", HttpStatus.NOT_FOUND),
     USER_INACTIVE(2004, "User is inactive", HttpStatus.FORBIDDEN),
 
-    USERNAME_INVALID(3001, "Username must be at least 3 characters", HttpStatus.BAD_REQUEST),
-    PASSWORD_INVALID(3002, "Password must be at least 8 characters", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID(3001, "Password must be at least 8 characters", HttpStatus.BAD_REQUEST),
+    USERNAME_REQUIRED(3002, "Username is required", HttpStatus.BAD_REQUEST),
+    EMAIL_REQUIRED(3003, "Email is required", HttpStatus.BAD_REQUEST),
+    INVALID_EMAIL(3004, "Email is invalid", HttpStatus.BAD_REQUEST),
+    GENDER_REQUIRED(3005, "Gender is required", HttpStatus.BAD_REQUEST),
     ;
 
     int code;
