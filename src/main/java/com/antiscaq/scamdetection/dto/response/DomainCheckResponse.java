@@ -10,14 +10,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class DomainResponse {
+public class DomainCheckResponse {
     String domain;
     String rootDomain;
-    int riskScore;
+    double riskScore;
     String riskLevel;
-    boolean hasSSL;
-    long domainAgeDays;
-    boolean suspiciousSubdomain;
-    boolean similarToTrusted;
-    List<String> matchedTrustedDomains;
+    List<String> warnings;
+
+//    WhoisInfo whois;
 }

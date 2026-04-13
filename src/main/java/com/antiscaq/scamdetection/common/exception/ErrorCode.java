@@ -77,7 +77,9 @@ public enum ErrorCode {
     ASSESSMENT_PHONE_NUMBER_EXISTED(9001, "Assessment with this phone number already exists", HttpStatus.BAD_REQUEST),
     INVALID_DOMAIN(9002, "Invalid domain format", HttpStatus.BAD_REQUEST),
     DOMAIN_NOT_FOUND(9003, "Domain not found", HttpStatus.NOT_FOUND),
-    SSL_CHECK_FAILED(9004, "SSL check failed",  HttpStatus.INTERNAL_SERVER_ERROR),;
+    SSL_CHECK_FAILED(9004, "SSL check failed",  HttpStatus.INTERNAL_SERVER_ERROR),
+    DOMAIN_NOT_PROVIDED(9005, "Domain must not be empty", HttpStatus.BAD_REQUEST),
+    SSL_CONNECTION_FAILED(9006, "SSL connection failed",  HttpStatus.BAD_GATEWAY),
     ;
 
     int code;

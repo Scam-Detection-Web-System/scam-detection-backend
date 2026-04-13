@@ -19,8 +19,8 @@ public class CleanupServiceImpl implements CleanupService {
 
     @Override
     @Scheduled(cron = "${cron.cleanup.report}")
-    public void deleteResolvedReports() {
+    public void deleteInvalidReports() {
         LocalDateTime cutoff = LocalDateTime.now().minusDays(7);
-        reportRepository.deleteByStatusAndUpdatedAtBefore(ReportStatus.RESOLVED, cutoff);
+        reportRepository.deleteByStatusAndUpdatedAtBefore(ReportStatus.INVALID, cutoff);
     }
 }

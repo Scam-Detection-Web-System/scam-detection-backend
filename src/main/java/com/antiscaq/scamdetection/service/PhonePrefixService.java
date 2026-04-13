@@ -7,7 +7,6 @@ import com.antiscaq.scamdetection.domain.LandlineInfo;
 import java.io.IOException;
 
 public interface PhonePrefixService {
-    void init() throws IOException;
     String detectMobileCarrier(String phone);
     LandlineInfo detectLandline(String phone);
     PhoneMeta detectPhoneMeta(String phone, PhoneType type);

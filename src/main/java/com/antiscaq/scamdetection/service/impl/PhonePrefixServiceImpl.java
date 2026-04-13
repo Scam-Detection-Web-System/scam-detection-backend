@@ -24,7 +24,6 @@ public class PhonePrefixServiceImpl implements PhonePrefixService {
     List<MobilePrefix> mobilePrefixes;
     Map<String, LandlineInfo> landlinePrefixes;
 
-    @Override
     @PostConstruct
     public void init() throws IOException {
         ObjectMapper mapper = new ObjectMapper();
