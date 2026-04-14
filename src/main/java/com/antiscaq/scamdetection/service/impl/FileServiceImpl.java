@@ -15,6 +15,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @Service
@@ -57,6 +58,25 @@ public class FileServiceImpl implements FileService {
                             .build(),
                     RequestBody.fromBytes(file.getBytes()));
             return "https://" + bucketName + ".s3.amazonaws.com/" + fileName;
+        } catch (Exception e){
+            log.error(e.getMessage());
+            throw new AppException(ErrorCode.UPLOAD_FAILED);
+        }
+    }
+
+    @Override
+    public String uploadImageChatbot(MultipartFile file) throws IOException {
+        validateFile(file);
+        try {
+            String fileName = "chatbot-image/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+
+            s3Client.putObject(PutObjectRequest.builder()
+                            .bucket(bucketName)
+                            .key(fileName)
+                            .contentType(file.getContentType())
+                            .build(),
+                    RequestBody.fromBytes(file.getBytes()));
+            return fileName;
         } catch (Exception e){
             log.error(e.getMessage());
             throw new AppException(ErrorCode.UPLOAD_FAILED);

@@ -6,4 +6,6 @@ import java.io.IOException;
 
 public interface FileService {
     String uploadFile(MultipartFile file) throws IOException;
+    String uploadImageChatbot(MultipartFile file) throws IOException;
+
 }

@@ -14,10 +14,17 @@ public class S3Config {
     @Value("${aws.region.s3}")
     private String region;
 
+    @Value("${aws.access.s3}")
+    private String access;
+
+    @Value("${aws.secret.s3}")
+    private String secret;
+
     @Bean
     public S3Client s3Client() {
         return S3Client.builder()
                 .region(Region.of(region))
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(access, secret)))
                 .build();
     }
 }
