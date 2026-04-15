@@ -4,10 +4,7 @@ import com.antiscaq.scamdetection.common.enums.ReportStatus;
 import com.antiscaq.scamdetection.common.response.ApiResponse;
 import com.antiscaq.scamdetection.dto.request.PhoneReportRequest;
 import com.antiscaq.scamdetection.dto.request.ReportUpdateStatusRequest;
-import com.antiscaq.scamdetection.dto.request.UserUpdateRequest;
-import com.antiscaq.scamdetection.dto.response.PhoneReportGroupResponse;
-import com.antiscaq.scamdetection.dto.response.PhoneReportResponse;
-import com.antiscaq.scamdetection.dto.response.UserResponse;
+import com.antiscaq.scamdetection.dto.response.*;
 import com.antiscaq.scamdetection.service.PhoneReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +18,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -71,5 +70,26 @@ public class PhoneReportController {
     public ResponseEntity<ApiResponse<PhoneReportResponse>> getReportById(@PathVariable String reportId){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(phoneReportService.getReportById(reportId)));
+    }
+
+    @GetMapping("/status")
+    @Operation(description = "Lấy report theo status (group phone number)")
+    public ResponseEntity<ApiResponse<List<PhoneReportFilterResponse>>>getReportByStatus (@RequestParam ReportStatus status){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(phoneReportService.getReportsByStatus(status)));
+    }
+
+    @GetMapping("/my-reports")
+    @Operation(description = "Show các report (trạng thái) cho user xem ở user profile")
+    public ResponseEntity<ApiResponse<List<UserReportResponse>>> getMyReports(){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(phoneReportService.getUserReports()));
+    }
+
+    @GetMapping("/top")
+    @Operation(description = "Lấy top 15 phone number bị report nhiều nhất")
+    public ResponseEntity<ApiResponse<List<TopReportedPhoneResponse>>>getTopPhoneReports (){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(phoneReportService.getTopPhoneReports()));
     }
 }

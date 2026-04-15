@@ -10,9 +10,7 @@ import com.antiscaq.scamdetection.domain.PredictionResult;
 import com.antiscaq.scamdetection.domain.User;
 import com.antiscaq.scamdetection.dto.request.PhoneReportRequest;
 import com.antiscaq.scamdetection.dto.request.ReportUpdateStatusRequest;
-import com.antiscaq.scamdetection.dto.response.PhoneReportGroupResponse;
-import com.antiscaq.scamdetection.dto.response.PhoneReportResponse;
-import com.antiscaq.scamdetection.dto.response.PredictionResultResponse;
+import com.antiscaq.scamdetection.dto.response.*;
 import com.antiscaq.scamdetection.mapper.PhoneReportMapper;
 import com.antiscaq.scamdetection.repository.PhoneReportRepository;
 import com.antiscaq.scamdetection.service.PhonePrefixService;
@@ -24,6 +22,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -32,6 +31,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -130,5 +133,69 @@ public class PhoneReportServiceImpl implements PhoneReportService {
         PhoneReport report = reportRepository.findById(reportId)
                 .orElseThrow(()-> new AppException(ErrorCode.PHONE_REPORT_NOT_EXISTED));
         return reportMapper.toPhoneReportResponse(report);
+    }
+
+    @Override
+    public List<PhoneReportFilterResponse> getReportsByStatus(ReportStatus status) {
+        List<PhoneReport> reports = reportRepository.findByStatus(status);
+
+        List<PhoneReportResponse> responseList = reports.stream()
+                .map(reportMapper::toPhoneReportResponse)
+                .toList();
+
+        Map<String, List<PhoneReportResponse>> grouped = responseList.stream()
+                        .collect(Collectors.groupingBy(PhoneReportResponse::getPhoneNumber));
+
+        List<PhoneReportFilterResponse> result = new ArrayList<>();
+
+        for (Map.Entry<String, List<PhoneReportResponse>> entry : grouped.entrySet()) {
+            List<PhoneReportResponse> phoneReports = entry.getValue();
+            PhoneReportResponse first = phoneReports.get(0);
+
+            PhoneReportFilterResponse res = new PhoneReportFilterResponse();
+            res.setPhoneNumber(entry.getKey());
+            res.setPhoneType(first.getPhoneType());
+            res.setCarrier(first.getCarrier());
+            res.setArea(first.getArea());
+            res.setTotalReports(String.valueOf(phoneReports.size()));
+            res.setPhoneReports(phoneReports);
+            result.add(res);
+        }
+
+        return result;
+    }
+
+    @Override
+    public List<UserReportResponse> getUserReports() {
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<PhoneReport> reports = reportRepository.findByUser_UserId(userId);
+
+        return reports.stream().map(report -> {
+            UserReportResponse response = new UserReportResponse();
+            response.setReportId(report.getReportId());
+            response.setPhoneNumber(report.getPhoneNumber());
+            response.setStatus(report.getStatus());
+            response.setCreatedAt(report.getCreatedAt());
+
+            switch (report.getStatus()) {
+                case ReportStatus.PENDING->
+                        response.setMessage("Báo cáo của bạn đang chờ duyệt");
+
+                case ReportStatus.VALID ->
+                        response.setMessage("Báo cáo của bạn đã được duyệt");
+
+                case ReportStatus.INVALID ->
+                        response.setMessage("Báo cáo của bạn đã bị từ chối do nội dung chưa phù hợp. Vui lòng sử dụng ngôn từ chuẩn mực và cung cấp thông tin chính xác khi gửi lại.");
+
+                default ->
+                        response.setMessage("Không xác định");
+            }
+            return response;
+        }).toList();
+    }
+
+    @Override
+    public List<TopReportedPhoneResponse> getTopPhoneReports() {
+        return reportRepository.getTopReportedPhones(PageRequest.of(0, 15));
     }
 }

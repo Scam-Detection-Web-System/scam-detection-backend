@@ -4,6 +4,8 @@ import com.antiscaq.scamdetection.common.enums.PhoneType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -14,4 +16,6 @@ public class AssessmentCreationRequest {
     String label;
     String riskLevel;
     String review;
+    List<String> actions;
+    List<String> advices;
 }

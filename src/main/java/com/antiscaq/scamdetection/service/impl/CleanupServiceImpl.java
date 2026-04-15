@@ -11,16 +11,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-@Service
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class CleanupServiceImpl implements CleanupService {
-    PhoneReportRepository reportRepository;
-
-    @Override
-    @Scheduled(cron = "${cron.cleanup.report}")
-    public void deleteInvalidReports() {
-        LocalDateTime cutoff = LocalDateTime.now().minusDays(7);
-        reportRepository.deleteByStatusAndUpdatedAtBefore(ReportStatus.INVALID, cutoff);
-    }
-}
+//@Service
+//@RequiredArgsConstructor
+//@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+//public class CleanupServiceImpl implements CleanupService {
+//    PhoneReportRepository reportRepository;
+//
+//    @Override
+//    @Scheduled(cron = "${cron.cleanup.report}")
+//    public void deleteInvalidReports() {
+//        LocalDateTime cutoff = LocalDateTime.now().minusDays(7);
+//        reportRepository.deleteByStatusAndUpdatedAtBefore(ReportStatus.INVALID, cutoff);
+//    }
+//}

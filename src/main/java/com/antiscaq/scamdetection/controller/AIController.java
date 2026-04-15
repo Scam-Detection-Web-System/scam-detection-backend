@@ -31,7 +31,7 @@ public class AIController {
     FileService fileService;
 
     @PostMapping("/ask")
-    public ResponseEntity<ApiResponse<AIResponse>> createBlog(@RequestPart String text,
+    public ResponseEntity<ApiResponse<AIResponse>> promptChatbot(@RequestPart String text,
                                                               @RequestPart(required = false) List<MultipartFile> images,
                                                               @RequestPart(required = false) String chatId) throws IOException {
         List<String> imageList = new ArrayList<>();
@@ -46,7 +46,7 @@ public class AIController {
 
         String webChatId = (chatId != null) ? chatId : "web-" + UUID.randomUUID();
         String answer = aiService.analyzePrompt(text, imageList, webChatId);
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(new AIResponse(answer)));
     }
 }

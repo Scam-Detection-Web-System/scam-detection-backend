@@ -2,6 +2,7 @@ package com.antiscaq.scamdetection.service.impl;
 
 import com.antiscaq.scamdetection.common.dto.PhoneMeta;
 import com.antiscaq.scamdetection.common.enums.PhoneType;
+import com.antiscaq.scamdetection.common.enums.ReportStatus;
 import com.antiscaq.scamdetection.common.exception.AppException;
 import com.antiscaq.scamdetection.common.exception.ErrorCode;
 import com.antiscaq.scamdetection.domain.Assessment;
@@ -11,6 +12,7 @@ import com.antiscaq.scamdetection.dto.request.AssessmentUpdateRequest;
 import com.antiscaq.scamdetection.dto.response.AssessmentResponse;
 import com.antiscaq.scamdetection.mapper.AssessmentMapper;
 import com.antiscaq.scamdetection.repository.AssessmentRepository;
+import com.antiscaq.scamdetection.repository.PhoneReportRepository;
 import com.antiscaq.scamdetection.service.AssessmentService;
 import com.antiscaq.scamdetection.service.PhonePrefixService;
 import com.antiscaq.scamdetection.service.UserService;
@@ -35,6 +37,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     UserService userService;
     PhoneValidation phoneValidation;
     PhonePrefixService phonePrefixService;
+    PhoneReportRepository  phoneReportRepository;
 
     @Override
     public AssessmentResponse createAssessment(AssessmentCreationRequest request) {
@@ -55,14 +58,22 @@ public class AssessmentServiceImpl implements AssessmentService {
         assessment.setPhoneType(phoneType);
         assessment.setCarrier(phoneMeta.getCarrier());
         assessment.setArea(phoneMeta.getArea());
-        return assessmentMapper.toAssessmentResponse(assessmentRepository.save(assessment));
+
+        Assessment savedAssessment = assessmentRepository.save(assessment);
+        AssessmentResponse assessmentResponse = assessmentMapper.toAssessmentResponse(savedAssessment);
+        getReportStats(assessmentResponse, normalizedPhone);
+        return assessmentResponse;
     }
 
     @Override
     public AssessmentResponse getAssessmentById(String assessmentId) {
         Assessment assessment = assessmentRepository.findById(assessmentId)
                 .orElseThrow(() -> new AppException(ErrorCode.ASSESSMENT_NOT_EXISTED));
-        return assessmentMapper.toAssessmentResponse(assessment);
+
+        AssessmentResponse assessmentResponse = assessmentMapper.toAssessmentResponse(assessment);
+        String phoneNumber = assessment.getPhoneNumber();
+        getReportStats(assessmentResponse, phoneNumber);
+        return assessmentResponse;
     }
 
     @Override
@@ -86,5 +97,12 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .orElseThrow(() -> new AppException(ErrorCode.ASSESSMENT_NOT_EXISTED));
         assessmentMapper.updateAssessment(assessment, request);
         return assessmentMapper.toAssessmentResponse(assessmentRepository.save(assessment));
+    }
+
+    private void getReportStats(AssessmentResponse response, String phone) {
+        long total = phoneReportRepository.countByPhoneNumber(phone);
+        long valid = phoneReportRepository.countByPhoneNumberAndStatus(phone, ReportStatus.VALID);
+        response.setTotalReports(total);
+        response.setValidReports(valid);
     }
 }

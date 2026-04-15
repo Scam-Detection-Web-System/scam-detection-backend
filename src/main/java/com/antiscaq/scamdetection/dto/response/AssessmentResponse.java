@@ -18,8 +18,12 @@ public class AssessmentResponse {
     PhoneType phoneType;
     String carrier;
     String area;
+    long totalReports;
+    long validReports;
     String label;
     String riskLevel;
     String review;
+    List<String> actions;
+    List<String> advices;
     List<CommentResponse> comments;
 }

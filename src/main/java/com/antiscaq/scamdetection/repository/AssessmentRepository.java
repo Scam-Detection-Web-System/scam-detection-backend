@@ -16,4 +16,6 @@ public interface AssessmentRepository extends JpaRepository<Assessment, String> 
 
     @Query("SELECT a FROM Assessment a")
     Page<Assessment> getAllAssessments(Pageable pageable);
+
+    long count();
 }

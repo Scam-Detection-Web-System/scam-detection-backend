@@ -40,6 +40,9 @@ public class Assessment {
     @Column(nullable = false, columnDefinition = "TEXT")
     String review;
 
+    List<String> actions;
+    List<String> advices;
+
     @CreationTimestamp
     @Column(updatable = false)
     LocalDateTime createdAt;

@@ -26,17 +26,27 @@ public class EmailServiceImpl implements EmailService {
     private String fromEmail;
 
     @Override
-    public void sendOtpEmail(String toEmail, String otp) {
+    public void sendVerifyEmailOtp(String toEmail, String otp) {
+        sendEmail(toEmail, otp, "verify-email", "Verify your email - AnTiScaQ");
+    }
+
+    @Override
+    public void sendForgotPasswordOtp(String toEmail, String otp) {
+        sendEmail(toEmail, otp, "forgot-password", "Reset your password - AnTiScaQ");
+    }
+
+    private void sendEmail(String toEmail, String otp, String template, String subject) {
         try {
             Context context = new Context();
             context.setVariable("otp", otp);
-            String html = templateEngine.process("otp-email", context);
+
+            String html = templateEngine.process(template, context);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setFrom(fromEmail);
             helper.setTo(toEmail);
-            helper.setSubject("Verify your email");
+            helper.setSubject(subject);
             helper.setText(html, true);
             mailSender.send(message);
         } catch (Exception e) {

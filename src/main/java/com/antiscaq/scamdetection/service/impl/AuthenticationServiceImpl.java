@@ -91,7 +91,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         userRepository.save(user);
 
         String otp = otpService.generateOtp(user.getEmail());
-        emailService.sendOtpEmail(user.getEmail(), otp);
+        emailService.sendVerifyEmailOtp(user.getEmail(), otp);
     }
 
     @Override
@@ -118,7 +118,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         String otp = otpService.resendOtp(email);
-        emailService.sendOtpEmail(email, otp);
+        emailService.sendVerifyEmailOtp(email, otp);
     }
 
     private String generateAccessToken(User user){
@@ -322,6 +322,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         String otp = otpService.generateOtp(user.getEmail());
-        emailService.sendOtpEmail(user.getEmail(), otp);
+        emailService.sendForgotPasswordOtp(user.getEmail(), otp);
     }
 }

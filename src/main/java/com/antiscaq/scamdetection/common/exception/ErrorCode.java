@@ -51,6 +51,7 @@ public enum ErrorCode {
     FILE_TOO_LARGE(5001, "File size must be <= 5MB", HttpStatus.BAD_REQUEST),
     INVALID_FILE_TYPE(5002, "Only JPG, PNG, WEBP images are allowed", HttpStatus.BAD_REQUEST),
     UPLOAD_FAILED(5003, "Failed to upload file", HttpStatus.INTERNAL_SERVER_ERROR),
+    IMAGE_SIZE_INVALID(5004, "Upload maximum 3 photos", HttpStatus.BAD_REQUEST),
 
     BLOG_NOT_FOUND(6000, "Blog not found", HttpStatus.NOT_FOUND),
     BLOG_TITLE_REQUIRED(6001, "Title is required", HttpStatus.BAD_REQUEST),
@@ -66,6 +67,7 @@ public enum ErrorCode {
     DUPLICATE_REPORT(7004, "You have already reported this number", HttpStatus.BAD_REQUEST),
     DAILY_LIMIT_EXCEEDED(7005, "You are only allowed to report a maximum of 4 numbers per day",  HttpStatus.BAD_REQUEST),
     PHONE_REPORT_NOT_EXISTED(7006, "Report does not exist", HttpStatus.BAD_REQUEST),
+    MODEL_PREDICTION_NOT_EXISTED(7007, "Model prediction not found", HttpStatus.NOT_FOUND),
 
     QUIZ_TOPIC_EXISTED(8000, "Topic already exists", HttpStatus.BAD_REQUEST),
     QUIZ_TOPIC_NOT_EXISTED(8001, "Topic does not exist", HttpStatus.BAD_REQUEST),
