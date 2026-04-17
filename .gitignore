@@ -42,6 +42,7 @@ application-*.yml
 .env.*
 !.env.example
 *.jks
+Dockerrun*.json
 
 ### Frontend ###
 /node_modules/
@@ -53,3 +54,8 @@ application-*.yml
 
 ### OS ###
 .DS_Store
+
+### Docker ###
+*.tar
+docker-data/
+tmp/

@@ -24,8 +24,8 @@ public class QuizAttempt {
     String attemptId;
 
     double score;
-    Integer totalQuestions;
-    Integer correctAnswers;
+    int totalQuestions;
+    int correctAnswers;
 
     @CreationTimestamp
     @Column(updatable = false)

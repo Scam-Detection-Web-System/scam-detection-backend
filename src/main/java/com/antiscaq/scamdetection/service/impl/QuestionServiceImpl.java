@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,18 +37,30 @@ public class QuestionServiceImpl implements QuestionService {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
-    public QuestionResponse createQuestion(String topicId, QuestionCreationRequest request) {
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
+    public List<QuestionResponse> createQuestion(String topicId, List<QuestionCreationRequest> requests) {
         QuizTopic quizTopic = quizTopicService.getQuizTopic(topicId);
-        validateCorrectAnswer(request.getCorrectAnswer());
+        List<Question> questions = new ArrayList<>();
 
-        Question question = questionMapper.toQuestion(request);
-        question.setQuizTopic(quizTopic);
-        return questionMapper.toQuestionResponse(questionRepository.save(question));
+        for (QuestionCreationRequest request : requests) {
+            validateCorrectAnswer(request.getCorrectAnswer());
+            if (questionRepository.existsByContent(request.getContent())) {
+                throw new AppException(ErrorCode.QUESTION_EXISTED);
+            }
+
+            Question question = questionMapper.toQuestion(request);
+            question.setQuizTopic(quizTopic);
+            questions.add(question);
+        }
+
+        List<Question> savedQuestions = questionRepository.saveAll(questions);
+        return savedQuestions.stream()
+                .map(questionMapper::toQuestionResponse)
+                .toList();
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public QuestionResponse updateQuestion(String questionId, QuestionUpdateRequest request) {
         Question question = questionRepository.findById(questionId)
                 .orElseThrow(() -> new AppException(ErrorCode.QUESTION_NOT_EXISTED));

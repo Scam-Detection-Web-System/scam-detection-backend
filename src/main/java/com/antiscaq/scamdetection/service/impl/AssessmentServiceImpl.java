@@ -1,5 +1,7 @@
 package com.antiscaq.scamdetection.service.impl;
 
+import com.antiscaq.scamdetection.common.dto.PhoneMeta;
+import com.antiscaq.scamdetection.common.enums.PhoneType;
 import com.antiscaq.scamdetection.common.exception.AppException;
 import com.antiscaq.scamdetection.common.exception.ErrorCode;
 import com.antiscaq.scamdetection.domain.Assessment;
@@ -10,6 +12,7 @@ import com.antiscaq.scamdetection.dto.response.AssessmentResponse;
 import com.antiscaq.scamdetection.mapper.AssessmentMapper;
 import com.antiscaq.scamdetection.repository.AssessmentRepository;
 import com.antiscaq.scamdetection.service.AssessmentService;
+import com.antiscaq.scamdetection.service.PhonePrefixService;
 import com.antiscaq.scamdetection.service.UserService;
 import com.antiscaq.scamdetection.validation.PhoneValidation;
 import lombok.AccessLevel;
@@ -31,6 +34,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     AssessmentRepository assessmentRepository;
     UserService userService;
     PhoneValidation phoneValidation;
+    PhonePrefixService phonePrefixService;
 
     @Override
     public AssessmentResponse createAssessment(AssessmentCreationRequest request) {
@@ -38,11 +42,19 @@ public class AssessmentServiceImpl implements AssessmentService {
             throw new AppException(ErrorCode.ASSESSMENT_PHONE_NUMBER_EXISTED);
         }
 
+        String normalizedPhone = phoneValidation.normalizePhoneNumber(request.getPhoneNumber());
+        phoneValidation.validatePhoneNumber(normalizedPhone);
+        PhoneType phoneType = phoneValidation.detectType(normalizedPhone);
+        PhoneMeta phoneMeta = phonePrefixService.detectPhoneMeta(normalizedPhone, phoneType);
+
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userService.getUserEntityById(userId);
 
         Assessment assessment = assessmentMapper.toAssessment(request);
         assessment.setUser(user);
+        assessment.setPhoneType(phoneType);
+        assessment.setCarrier(phoneMeta.getCarrier());
+        assessment.setArea(phoneMeta.getArea());
         return assessmentMapper.toAssessmentResponse(assessmentRepository.save(assessment));
     }
 

@@ -10,12 +10,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class QuestionResultResponse {
      String questionId;
-     String content;
-     String optionA;
-     String optionB;
-     String optionC;
-     String optionD;
-     String correctAnswer;
      String selectedAnswer;
+     String correctAnswer;
      boolean isCorrect;
 }

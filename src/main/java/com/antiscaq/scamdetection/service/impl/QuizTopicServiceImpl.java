@@ -34,7 +34,7 @@ public class QuizTopicServiceImpl implements QuizTopicService {
     QuestionRepository questionRepository;
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public QuizTopicResponse createQuizTopic(QuizTopicCreationRequest request) {
         if (quizTopicRepository.existsByTopicName(request.getTopicName())) {
             throw new AppException(ErrorCode.QUIZ_TOPIC_EXISTED);
@@ -45,7 +45,6 @@ public class QuizTopicServiceImpl implements QuizTopicService {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public List<QuizTopicResponse> getAllQuizTopics() {
         return quizTopicRepository.findAll()
                 .stream()
@@ -53,7 +52,7 @@ public class QuizTopicServiceImpl implements QuizTopicService {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('MANAGER')")
     public QuizTopicResponse updateQuizTopic(String topicId, QuizTopicUpdateRequest request) {
         QuizTopic quizTopic = quizTopicRepository.findById(topicId)
                 .orElseThrow(() -> new AppException(ErrorCode.QUIZ_TOPIC_NOT_EXISTED));
@@ -63,7 +62,6 @@ public class QuizTopicServiceImpl implements QuizTopicService {
     }
 
     @Override
-    @PreAuthorize("hasRole('ADMIN')")
     public QuizTopic getQuizTopic(String topicId) {
         return quizTopicRepository.findById(topicId)
                 .orElseThrow(() -> new AppException(ErrorCode.QUIZ_TOPIC_NOT_EXISTED));
