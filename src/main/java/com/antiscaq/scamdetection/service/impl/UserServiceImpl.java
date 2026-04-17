@@ -55,15 +55,7 @@ public class UserServiceImpl implements UserService {
     public List<UserResponse> getAllUsers() {
         return userRepository.findAllByRole(Role.USER)
                 .stream()
-//                .map(userMapper::toUserResponse).toList();
-                .map(user -> {
-                    try {
-                        return userMapper.toUserResponse(user);
-                    } catch (Exception e) {
-                        log.error(e.getMessage());
-                        throw e;
-                    }
-                }).toList();
+                .map(userMapper::toUserResponse).toList();
     }
 
     @Override

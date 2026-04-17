@@ -4,6 +4,7 @@ import com.antiscaq.scamdetection.common.enums.Role;
 import com.antiscaq.scamdetection.common.response.ApiResponse;
 import com.antiscaq.scamdetection.dto.request.UserCreationRequest;
 import com.antiscaq.scamdetection.dto.request.UserUpdateRequest;
+import com.antiscaq.scamdetection.dto.request.UserUpdateStatusRequest;
 import com.antiscaq.scamdetection.dto.response.UserResponse;
 import com.antiscaq.scamdetection.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -80,5 +81,12 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(@PathVariable String userId, @RequestBody UserUpdateRequest request){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success("User updated successfully",userService.updateUser(userId, request)));
+    }
+
+    @PutMapping("/status/{userId}")
+    @Operation(description = "Update status user theo id")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserStatus(@PathVariable String userId, @RequestBody UserUpdateStatusRequest request){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("User updated successfully",userService.updateUserStatus(userId,  request)));
     }
 }

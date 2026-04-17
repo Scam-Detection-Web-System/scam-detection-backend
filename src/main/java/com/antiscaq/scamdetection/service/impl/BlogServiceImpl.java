@@ -70,7 +70,6 @@ public class BlogServiceImpl implements BlogService {
     }
 
     @Override
-    @PreAuthorize("hasRole('MANAGER')")
     public BlogResponse getBlogById(String blogId) {
         Blog blog = blogRepository.findById(blogId).
                 orElseThrow(() -> new AppException(ErrorCode.BLOG_NOT_EXISTED));

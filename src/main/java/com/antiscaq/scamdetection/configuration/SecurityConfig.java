@@ -24,9 +24,10 @@ import java.util.List;
 public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS = {"/api/users", "/api/auth/signup", "/api/auth/login",
             "/api/auth/logout", "/api/auth/introspect", "/api/auth/refresh", "/api/auth/verify-email",
-            "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/chatbot/ask"};
+            "/api/auth/resend-otp", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/chatbot/ask",
+            "/api/domains/check"};
 
-    private final String[] GET_ENDPOINTS = {"/api/blogs", "/api/assessments/phone-number", "/api/reports/top"};
+    private final String[] GET_ENDPOINTS = {"/api/blogs", "/api/assessments/phone-number", "/api/reports/top", "/health"};
 
     private static final String[] PUBLIC_ENDPOINTS_SWAGGER = {
             "/v3/api-docs/**",
